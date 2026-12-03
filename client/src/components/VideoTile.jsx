@@ -16,6 +16,7 @@ export default function VideoTile({
   isLocal = false,
   isScreenSharing = false,
   localStream,
+  className,
 }) {
   const videoRef = useRef(null);
 
@@ -46,12 +47,15 @@ export default function VideoTile({
     }
   }, [isLocal, localStream, stream, cameraOff, hasLocalVideo, hasRemoteVideo]);
 
+  const isSolo = className?.includes('max-w-');
   return (
     <div
-      className={`group relative w-full h-full rounded-xl overflow-hidden bg-[#3c4043] transition-all duration-200 ${
-        speaking ? 'ring-2 ring-[#8ab4f8] ring-offset-2 ring-offset-[#202124]' : ''
-      }`}
+      className={`group relative rounded-xl overflow-hidden bg-[#3c4043] transition-all duration-200 ${className || ''}`}
+      style={isSolo ? { width: 'auto', height: 'auto' } : { width: '100%', height: '100%' }}
     >
+      {speaking && (
+        <div className="absolute inset-0 rounded-xl border-2 border-[#8ab4f8] animate-pulse-pointer" aria-hidden="true" />
+      )}
       {showPlaceholder ? (
         <div className="absolute inset-0 flex items-center justify-center bg-[#3c4043]">
           <div className="flex flex-col items-center gap-3">
