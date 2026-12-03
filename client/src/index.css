@@ -52,3 +52,23 @@
     transform: translateY(-220px) scale(0.95);
   }
 }
+
+@keyframes speakPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(138, 180, 248, 0.8);
+    opacity: 1;
+  }
+  70% {
+    box-shadow: 0 0 0 16px rgba(138, 180, 248, 0);
+    opacity: 0.5;
+  }
+  100% {
+    box-shadow: 0 0 0 24px rgba(138, 180, 248, 0);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-pointer {
+  animation: speakPulse 1.5s ease-out infinite;
+  pointer-events: none;
+}

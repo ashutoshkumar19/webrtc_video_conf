@@ -2,3 +2,4 @@ node_modules/
 client/dist/
 client/node_modules/
 client/debug.log
+.DS_Store

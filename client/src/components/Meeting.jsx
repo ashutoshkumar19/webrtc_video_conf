@@ -87,6 +87,8 @@ export default function Meeting() {
     else setGridCols(4);
   }, [participants.length]);
 
+  const isOnlyParticipant = participants.length === 0;
+
   // ---- Speaker detection ----
   const startSpeakerDetection = useCallback(() => {
     if (!audioCtxRef.current) {
@@ -632,7 +634,6 @@ export default function Meeting() {
 
   const sendReaction = (emoji) => {
     getSocket()?.emit('send-reaction', { roomId: useStore.getState().roomId, emoji });
-    setShowReactionPicker(false);
   };
 
   const copyMeetingLink = () => {
@@ -787,7 +788,7 @@ export default function Meeting() {
           </div>
         ) : (
           <div
-            className="w-full h-full grid gap-3"
+            className={`w-full h-full grid gap-3 ${isOnlyParticipant ? 'place-items-center' : ''}`}
             style={{
               gridTemplateColumns: `repeat(${gridCols}, 1fr)`,
               gridAutoRows: '1fr',
@@ -814,6 +815,7 @@ export default function Meeting() {
                   isLocal={isSelf}
                   isScreenSharing={isSelf && screenSharing}
                   localStream={localStream}
+                  className={isOnlyParticipant && isSelf ? 'max-w-[80%] max-h-[80%]' : ''}
                 />
               );
             })}
@@ -851,7 +853,7 @@ export default function Meeting() {
       )}
 
       {/* Bottom control bar (Google Meet 3-section layout) */}
-      <footer className="absolute bottom-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4 bg-[#202124]">
+      <footer className="absolute bottom-0 left-0 right-0 z-30 flex items-center justify-between px-6 py-4">
         {/* Left: Clock + Meeting code + Copy link */}
         <div className="hidden md:flex items-center gap-3 min-w-[200px]">
           <span className="text-sm font-medium text-[#e8eaed]">{clock}</span>
@@ -866,69 +868,76 @@ export default function Meeting() {
           </button>
         </div>
 
-        {/* Center: Primary media & meeting controls */}
+        {/* Center: Primary media & meeting controls with dock background */}
         <div className="relative flex items-center gap-2 mx-auto md:mx-0">
-          <ControlButton
-            icon={!audioEnabled ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-            label={audioEnabled ? 'Turn off microphone' : 'Turn on microphone'}
-            active={!audioEnabled}
-            onClick={toggleAudio}
-            activeColor="bg-[#ea4335]"
-          />
-          <ControlButton
-            icon={!videoEnabled ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
-            label={videoEnabled ? 'Turn off camera' : 'Turn on camera'}
-            active={!videoEnabled}
-            onClick={toggleVideo}
-            activeColor="bg-[#ea4335]"
-          />
-
-          {/* Reactions */}
-          <div className="relative">
+          <div className="flex items-center gap-1 px-4 py-2 rounded-full bg-[#202124]/80 backdrop-blur-sm border border-[#3c4043] shadow-xl">
             <ControlButton
-              icon={<Smile className="w-5 h-5" />}
-              label="Send a reaction"
-              active={showReactionPicker}
-              onClick={() => setShowReactionPicker((v) => !v)}
-              activeColor="bg-[#8ab4f8]/20 text-[#8ab4f8]"
+              icon={!audioEnabled ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+              label={audioEnabled ? 'Turn off microphone' : 'Turn on microphone'}
+              active={!audioEnabled}
+              onClick={toggleAudio}
+              activeColor="!bg-[#ea4335]"
             />
-            {showReactionPicker && (
-              <div className="absolute bottom-14 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-2 rounded-full bg-[#3c4043] border border-[#5f6368] shadow-xl z-50">
-                {['👍', '❤️', '😂', '🎉', '👏', '😮'].map((emoji) => (
-                  <button
-                    key={emoji}
-                    onClick={() => sendReaction(emoji)}
-                    className="w-9 h-9 rounded-full flex items-center justify-center text-xl hover:bg-[#5f6368] transition-transform hover:scale-110"
-                  >
-                    {emoji}
-                  </button>
-                ))}
-              </div>
-            )}
+            <ControlButton
+              icon={!videoEnabled ? <VideoOff className="w-5 h-5" /> : <Video className="w-5 h-5" />}
+              label={videoEnabled ? 'Turn off camera' : 'Turn on camera'}
+              active={!videoEnabled}
+              onClick={toggleVideo}
+              activeColor="!bg-[#ea4335]"
+            />
+
+            {/* Reactions */}
+            <div className="relative">
+              <ControlButton
+                icon={<Smile className="w-5 h-5" />}
+                label="Send a reaction"
+                active={showReactionPicker}
+                onClick={() => setShowReactionPicker((v) => !v)}
+                activeColor="bg-[#8ab4f8]/20 text-[#8ab4f8]"
+              />
+              {showReactionPicker && (
+                <div className="absolute bottom-14 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-2 rounded-full bg-[#3c4043] border border-[#5f6368] shadow-xl z-50">
+                  {['👍', '❤️', '😂', '🎉', '👏', '😮'].map((emoji) => (
+                    <button
+                      key={emoji}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        sendReaction(emoji);
+                      }}
+                      className="w-9 h-9 rounded-full flex items-center justify-center text-xl hover:bg-[#5f6368] transition-transform hover:scale-110"
+                    >
+                      {emoji}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <ControlButton
+              icon={<Hand className="w-5 h-5" />}
+              label={handRaised ? 'Lower hand' : 'Raise hand'}
+              active={handRaised}
+              onClick={toggleRaiseHand}
+              activeColor="!bg-[#fdd663] !text-[#202124]"
+            />
+
+            <ControlButton
+              icon={screenSharing ? <Share2 className="w-5 h-5 text-[#8ab4f8]" /> : <Share className="w-5 h-5" />}
+              label={screenSharing ? 'Stop presenting' : 'Present now'}
+              active={screenSharing}
+              onClick={toggleScreenShare}
+              activeColor="bg-[#8ab4f8]/20"
+            />
+
+            <div className="w-px h-8 bg-[#3c4043] mx-1" />
+
+            <ControlButton
+              icon={<LogOut className="w-5 h-5" />}
+              label="Leave call"
+              onClick={leaveMeeting}
+              className="w-12 h-12 rounded-full bg-[#ea4335] text-white hover:bg-[#d93025] transition-colors flex items-center justify-center"
+            />
           </div>
-
-          <ControlButton
-            icon={<Hand className="w-5 h-5" />}
-            label={handRaised ? 'Lower hand' : 'Raise hand'}
-            active={handRaised}
-            onClick={toggleRaiseHand}
-            activeColor="bg-[#fdd663] text-[#202124]"
-          />
-
-          <ControlButton
-            icon={screenSharing ? <Share2 className="w-5 h-5 text-[#8ab4f8]" /> : <Share className="w-5 h-5" />}
-            label={screenSharing ? 'Stop presenting' : 'Present now'}
-            active={screenSharing}
-            onClick={toggleScreenShare}
-            activeColor="bg-[#8ab4f8]/20"
-          />
-
-          <ControlButton
-            icon={<LogOut className="w-5 h-5" />}
-            label="Leave call"
-            onClick={leaveMeeting}
-            className="w-14 h-11 rounded-full bg-[#ea4335] text-white hover:bg-[#d93025] transition-colors flex items-center justify-center ml-1"
-          />
         </div>
 
         {/* Right: People & Chat panels */}
@@ -1026,7 +1035,7 @@ export default function Meeting() {
 }
 
 function ControlButton({ icon, label, active, onClick, className, activeColor }) {
-  const baseClass = className || 'w-12 h-12 rounded-full bg-transparent text-[#e8eaed] hover:bg-[#5f6368] transition-colors';
+  const baseClass = className || 'w-12 h-12 rounded-full bg-transparent text-[#e8eaed] hover:bg-[#5f6368] focus:bg-[#5f6368] focus:outline-none focus:ring-0 transition-colors';
   const activeClass = active ? (activeColor || 'bg-[#5f6368]') : '';
   return (
     <div className="relative group">

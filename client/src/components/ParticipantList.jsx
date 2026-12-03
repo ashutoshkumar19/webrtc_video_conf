@@ -44,7 +44,7 @@ export default function ParticipantList({ open, onClose, onApprove, onDeny }) {
         <div className="flex items-center gap-2">
           <h3 className="text-lg font-normal text-[#e8eaed]">People</h3>
           <span className="text-xs px-2 py-0.5 rounded-full bg-[#3c4043] text-[#e8eaed]">
-            {participants.length + 1}
+            {participants.length}
           </span>
         </div>
         <button
